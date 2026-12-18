@@ -6,6 +6,8 @@
 <div align="center"><a href="https://riptide.tomweiland.net">Docs</a>&emsp;<b>•</b>&emsp;<a href="https://discord.gg/tomweiland">Discord</a>&emsp;<b>•</b>&emsp;<a href="https://github.com/sponsors/tom-weiland">Donate</a></div>
 <h1 align="center">Web Transport for Riptide Networking</h1>
 
+<img width="570" height="391" alt="RiptideWebGLGameplay" src="https://github.com/user-attachments/assets/41b3c807-976e-40bb-9bc2-43942af8da76"/>
+
 A transport for [Riptide Networking](https://github.com/RiptideNetworking/Riptide) that uses [WebSockets](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket) with [SimpleWebTransport](https://github.com/James-Frowen/SimpleWebTransport).
 
 For a list of other available transports, see the [transports](https://github.com/RiptideNetworking/Riptide#low-level-transports) section of Riptide's main README.
