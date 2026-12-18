@@ -24,35 +24,35 @@ namespace Riptide.Transports.WebSockets
             Config = config;
             Secure = sslConfig.enabled;
             //SslConfig sslConfig = SslConfigLoader.Load(Secure, sslCertJson, sslProtocols);
-            wsServer = new SimpleWebServer(ushort.MaxValue, Config, ushort.MaxValue, 5000, sslConfig);
+            wsServer = new SimpleWebServer(ushort.MaxValue, Config, ushort.MaxValue, 5000, sslConfig, 1000);
             wsServer.onConnect += OnConnect;
             wsServer.onDisconnect += OnDisconnect;
             wsServer.onData += OnData;
             wsServer.onError += OnError;
         }
 
-        private void OnError(int connection, Exception exception)
+        private void OnError(IConnection connection, Exception exception)
         {
-            RiptideLogger.Log(LogType.Error, $"WSServer Error: from {connection} error: {exception.Message}");
+            RiptideLogger.Log(LogType.Error, $"WSServer Error: from {connection.Id} error: {exception.Message}");
         }
 
-        private void OnData(int connection, ArraySegment<byte> data)
+        private void OnData(IConnection connection, ArraySegment<byte> data)
         {
-            DataReceived?.Invoke(this, new DataReceivedEventArgs(data.Array, data.Count, connections[connection]));
+            DataReceived?.Invoke(this, new DataReceivedEventArgs(data.Array, data.Count, connections[connection.Id]));
         }
 
-        private void OnDisconnect(int connection)
+        private void OnDisconnect(IConnection connection)
         {
-            var disconnectedConnection = connections[connection];
+            var disconnectedConnection = connections[connection.Id];
             Disconnected?.Invoke(this, new DisconnectedEventArgs(disconnectedConnection, DisconnectReason.Disconnected));
-            connections.Remove(connection);
+            connections.Remove(connection.Id);
         }
 
-        private void OnConnect(int connection)
+        private void OnConnect(IConnection connection)
         {
-            var newConnection = new WebConnection(connection, this);
+            var newConnection = new WebConnection(connection.Id, this);
             Connected?.Invoke(this, new ConnectedEventArgs(newConnection));
-            connections.Add(connection, newConnection);
+            connections.Add(connection.Id, newConnection);
         }
 
         public void Close(Connection connection)
