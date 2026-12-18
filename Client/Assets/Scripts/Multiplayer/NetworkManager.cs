@@ -1,4 +1,5 @@
 using Riptide;
+using Riptide.Transports.WebSockets;
 using Riptide.Utils;
 using System;
 using UnityEngine;
@@ -76,6 +77,22 @@ public class NetworkManager : MonoBehaviour
     [Space(10)]
     [SerializeField] private ushort tickDivergenceTolerance = 1;
 
+    JamesFrowen.SimpleWeb.TcpConfig TcpConfig => new JamesFrowen.SimpleWeb.TcpConfig(noDelay, sendTimeout, receiveTimeout);
+
+    [Tooltip("disables nagle algorithm. lowers CPU% and latency but increases bandwidth")]
+    [SerializeField] private bool noDelay = true;
+
+    [Tooltip("Send would stall forever if the network is cut off during a send, so we need a timeout (in milliseconds)")]
+    [SerializeField] private int sendTimeout = 5000;
+
+    [Tooltip("How long without a message before disconnecting (in milliseconds)")]
+    [SerializeField] private int receiveTimeout = 20000;
+
+    [Header("Ssl Settings")]
+    [Tooltip("Sets connect scheme to wss. Useful when webClient needs to connect using wss when TLS is outside of transport.\nNOTE: if sslEnabled is true clientUseWss is also true")]
+    [SerializeField] private bool clientUseWss;
+
+
     private void Awake()
     {
         Singleton = this;
@@ -85,7 +102,8 @@ public class NetworkManager : MonoBehaviour
     {
         RiptideLogger.Initialize(Debug.Log, Debug.Log, Debug.LogWarning, Debug.LogError, false);
 
-        Client = new Client();
+        WebClient webClient = new WebClient(TcpConfig, clientUseWss);
+        Client = new Client(webClient);
         Client.Connected += DidConnect;
         Client.ConnectionFailed += FailedToConnect;
         Client.ClientDisconnected += PlayerLeft;

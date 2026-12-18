@@ -1,5 +1,7 @@
 using Riptide;
+using Riptide.Transports.WebSockets;
 using Riptide.Utils;
+using System.Security.Authentication;
 using UnityEngine;
 
 public enum ServerToClientId : ushort
@@ -52,6 +54,27 @@ public class NetworkManager : MonoBehaviour
     [SerializeField] private ushort port;
     [SerializeField] private ushort maxClientCount;
 
+    JamesFrowen.SimpleWeb.TcpConfig TcpConfig => new JamesFrowen.SimpleWeb.TcpConfig(noDelay, sendTimeout, receiveTimeout);
+
+    [Tooltip("disables nagle algorithm. lowers CPU% and latency but increases bandwidth")]
+    [SerializeField] private bool noDelay = true;
+
+    [Tooltip("Send would stall forever if the network is cut off during a send, so we need a timeout (in milliseconds)")]
+    [SerializeField] private int sendTimeout = 5000;
+
+    [Tooltip("How long without a message before disconnecting (in milliseconds)")]
+    [SerializeField] private int receiveTimeout = 20000;
+
+    [Header("Ssl Settings")]
+    [Tooltip("Requires wss connections on webServer, only to be used with SSL cert.json, never with reverse proxy.\nNOTE: if sslEnabled is true clientUseWss is also true")]
+    [SerializeField] private bool sslEnabled;
+
+    [Tooltip("Path to json file that contains path to cert and its password\nUse Json file so that cert password is not included in client builds\nSee Assets/Mirror/Transports/.cert.example.Json")]
+    [SerializeField] private string sslCertJson = "./cert.json";
+
+    [Tooltip("Protocols that SSL certificate is created to support.")]
+    [SerializeField] private SslProtocols sslProtocols = SslProtocols.Tls12;
+
     private void Awake()
     {
         Singleton = this;
@@ -70,7 +93,9 @@ public class NetworkManager : MonoBehaviour
         RiptideLogger.Initialize(Debug.Log, true);
 #endif
 
-        Server = new Server();
+        JamesFrowen.SimpleWeb.SslConfig config = JamesFrowen.SimpleWeb.SslConfigLoader.Load(sslEnabled, sslCertJson, sslProtocols);
+        WebServer webServer = new WebServer(TcpConfig, config);
+        Server = new Server(webServer);
         Server.ClientConnected += NewPlayerConnected;
         Server.ClientDisconnected += PlayerLeft;
 
